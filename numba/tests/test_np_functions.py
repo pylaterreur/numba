@@ -1920,6 +1920,11 @@ class TestNPFunctions(MemoryLeakMixin, TestCase):
 
         check_values(values)
 
+        # A zero-width range is widened by 0.5 on each side
+        check(np.array([1]), 1)
+        check(np.float64([0.5, 0.5, 0.5, 0.5]))
+        check(np.float64([2.0, 3.0]), 4, (2.5, 2.5))
+
     def _test_correlate_convolve(self, pyfunc):
         cfunc = jit(nopython=True)(pyfunc)
         # only 1d arrays are accepted, test varying lengths
