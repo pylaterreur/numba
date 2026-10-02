@@ -4804,6 +4804,21 @@ def _check_const_str_dtype(fname, dtype):
         raise errors.TypingError(msg)
 
 
+def _parse_dtype_arg(fname, dtype):
+    if isinstance(dtype, types.Function) and dtype.typing_key is float:
+        return types.double
+    nb_dtype = ty_parse_dtype(dtype)
+    if nb_dtype is None:
+        key = getattr(dtype, "typing_key", None)
+        if key in (bool, int, complex):
+            msg = (f"np.{fname}(): dtype={key.__name__} is not supported, "
+                   f"use np.{np.dtype(key).type.__name__} instead")
+        else:
+            msg = f"np.{fname}(): unsupported dtype {dtype}"
+        raise errors.TypingError(msg)
+    return nb_dtype
+
+
 @intrinsic
 def numpy_empty_nd(tyctx, ty_shape, ty_dtype, ty_retty_ref):
     ty_retty = ty_retty_ref.instance_type
@@ -4935,7 +4950,7 @@ def ol_np_ones_like(a, dtype=None):
 def impl_np_full(shape, fill_value, dtype=None):
     _check_const_str_dtype("full", dtype)
     if not is_nonelike(dtype):
-        nb_dtype = ty_parse_dtype(dtype)
+        nb_dtype = _parse_dtype_arg("full", dtype)
     else:
         nb_dtype = fill_value
 
@@ -4981,7 +4996,7 @@ def ol_np_ones(shape, dtype=None):
 def impl_np_identity(n, dtype=None):
     _check_const_str_dtype("identity", dtype)
     if not is_nonelike(dtype):
-        nb_dtype = ty_parse_dtype(dtype)
+        nb_dtype = _parse_dtype_arg("identity", dtype)
     else:
         nb_dtype = types.double
 

@@ -831,6 +831,27 @@ class TestNdFull(ConstructorBaseTest, TestCase):
         excstr = str(raises.exception)
         self.assertIn("Invalid NumPy dtype specified: 'ABCDEF'", excstr)
 
+    def test_1d_dtype_python_type(self):
+        def func(n):
+            return np.full(n, 4.5, float)
+        self.check_1d(func)
+
+        def func_bool(n):
+            return np.full(n, 4.5, bool)
+
+        def func_int(n):
+            return np.full(n, 4.5, int)
+
+        def func_complex(n):
+            return np.full(n, 4.5, complex)
+
+        for func, name in ((func_bool, 'bool'), (func_int, 'int'),
+                           (func_complex, 'complex')):
+            with self.assertRaises(TypingError) as raises:
+                nrtjit(func)(3)
+            self.assertIn(f"np.full(): dtype={name} is not supported",
+                          str(raises.exception))
+
     def test_2d(self):
         def func(m, n):
             return np.full((m, n), 4.5)
@@ -1140,6 +1161,18 @@ class TestNdIdentity(BaseTest):
             def func(n):
                 return np.identity(n, dtype)
             self.check_identity(func)
+
+    def test_identity_dtype_python_type(self):
+        def func(n):
+            return np.identity(n, float)
+        self.check_identity(func)
+
+        def func(n):
+            return np.identity(n, bool)
+        with self.assertRaises(TypingError) as raises:
+            nrtjit(func)(3)
+        self.assertIn("np.identity(): dtype=bool is not supported",
+                      str(raises.exception))
 
     def test_like_dtype_non_const_str_kwarg(self):
 
