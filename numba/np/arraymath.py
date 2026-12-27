@@ -4755,6 +4755,8 @@ def np_histogram(a, bins=10, range=None):
                         bin_min = v
                     if bin_max < v:
                         bin_max = v
+                if a.size == 0:
+                    bin_min, bin_max = 0.0, 1.0
                 return np.histogram(a, bins, (bin_min, bin_max))
 
         else:
